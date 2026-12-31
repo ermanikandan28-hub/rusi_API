@@ -181,6 +181,7 @@ def session() -> dict:
 # Site content
 # --------------------------------------------------------------------------
 TEXT_KEYS = ("heroTitle", "heroSubtitle", "aboutTitle", "aboutP1", "address", "phone")
+PAGE_PHOTO_KEYS = ("heroImage", "aboutImage")  # main photos of the first page and the About section
 LIST_SECTIONS = ("creations", "classes", "gallery", "reviews")
 PHOTO_OK = re.compile(r"^(https?://|/api/images/[0-9a-f]{24}$|images/[\w.\-/]+$)", re.IGNORECASE)
 
@@ -214,8 +215,14 @@ def clean_site_data(data: object) -> dict:
         raise HTTPException(status_code=422, detail="Invalid site data.")
     if len(data["menu"]) > 30:
         raise HTTPException(status_code=422, detail="Too many menu categories.")
+    texts = {key: _clean_text(data["texts"].get(key), 3000) for key in TEXT_KEYS}
+    for key in PAGE_PHOTO_KEYS:
+        photo = _clean_text(data["texts"].get(key), 2000)
+        if photo and not PHOTO_OK.match(photo):
+            raise HTTPException(status_code=422, detail="Photo must be an uploaded image or a web link starting with http.")
+        texts[key] = photo
     cleaned = {
-        "texts": {key: _clean_text(data["texts"].get(key), 3000) for key in TEXT_KEYS},
+        "texts": texts,
         "menu": {_clean_text(cat, 100): _clean_items(items) for cat, items in data["menu"].items()},
     }
     for section in LIST_SECTIONS:
