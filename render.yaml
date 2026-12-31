@@ -1,0 +1,31 @@
+# Render blueprint: the API as a Python web service.
+# Secret values are NOT stored here; Render asks for them when the service is created.
+services:
+  - type: web
+    name: rusi-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: MONGODB_DB
+        value: rusi_ragasiyam
+      - key: ADMIN_USERNAME
+        value: Admin
+      # The website's address. Change it if Render gives the site a different one.
+      - key: ALLOWED_ORIGINS
+        value: https://rusi-web.onrender.com
+      - key: MONGODB_USER
+        sync: false
+      - key: MONGODB_PASSWORD
+        sync: false
+      - key: MONGODB_HOST
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true

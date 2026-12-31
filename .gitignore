@@ -1,0 +1,6 @@
+# Secrets: database password and admin password hash
+.env
+
+.venv/
+__pycache__/
+*.pyc
