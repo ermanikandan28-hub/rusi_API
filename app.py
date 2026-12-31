@@ -14,6 +14,7 @@ import base64
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -92,8 +93,13 @@ if ALLOWED_ORIGINS:  # only needed when the page is hosted on a different domain
     )
 
 
+log = logging.getLogger("uvicorn.error")
+
+
 @app.exception_handler(PyMongoError)
-def _database_down(_: Request, __: PyMongoError) -> JSONResponse:
+def _database_down(_: Request, error: PyMongoError) -> JSONResponse:
+    # The reason goes to the server log only (never to visitors).
+    log.error("Database error: %s: %s", type(error).__name__, str(error)[:300])
     return JSONResponse({"detail": "The database is not reachable right now. Please try again."}, status_code=503)
 
 
