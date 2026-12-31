@@ -5,10 +5,10 @@ The project is two repositories:
 | Repository | What it is | Hosted as |
 |---|---|---|
 | `rusi_API` | Python (FastAPI) back end, stores admin edits in MongoDB Atlas | Render web service |
-| `rusi_Web` | The website (`index.html`, `images/`, `config.js`) | Render static site |
+| `rusi_Web` | The website (`index.html`, `images/`, `config.js`) | Vercel |
 
 Use the personal address **ermanikandan28@gmail.com** for every account
-(GitHub, Render, MongoDB Atlas). Do not use a work email or work account.
+(GitHub, Render, Vercel, MongoDB Atlas). Do not use a work email or work account.
 
 ## Before you start
 
@@ -43,12 +43,14 @@ Use the personal address **ermanikandan28@gmail.com** for every account
 
 1. If the API's address is **not** `https://rusi-api.onrender.com`, edit
    `config.js` in `rusi_Web`, set `LIVE_API` to the real address, commit and push.
-2. In Render: *New* > *Blueprint* > pick `rusi_Web`.
-3. Note the website's address, for example `https://rusi-web.onrender.com`.
+2. Sign in at https://vercel.com with the personal GitHub account.
+3. *Add New* > *Project* > import `rusi_Web`. Leave every setting as it is
+   (Framework Preset: *Other*, no build command) and click *Deploy*.
+4. Note the website's address, for example `https://rusi-web.vercel.app`.
 
 ## 3. Tell the API which website may use it
 
-If the website's address is **not** `https://rusi-web.onrender.com`, open the
+If the website's address is **not** `https://rusi-web.vercel.app`, open the
 `rusi-api` service in Render > *Environment* and set `ALLOWED_ORIGINS` to the
 website's real address (no trailing slash). Without this, the page loads but
 shows only its built-in content and admin login fails.
@@ -64,12 +66,12 @@ the site on your phone: the change should be there.
   next visit shows the built-in content for up to a minute until it wakes.
   A paid plan avoids this.
 - **Updating.** After changing files in either folder, commit and `git push`;
-  Render redeploys that part by itself.
+  Render and Vercel redeploy their part by themselves.
 - **Changing the admin password.** Run
   `.venv\Scripts\python set_admin_password.py` in `rusi_API`, then copy the new
   `ADMIN_PASSWORD_HASH` value from `.env` into Render > *Environment*.
-- **Your own domain.** Add it to the website in Render > *Settings* >
-  *Custom Domains*, then add that address to `ALLOWED_ORIGINS` too.
+- **Your own domain.** Add it to the website in Vercel > *Settings* >
+  *Domains*, then add that address to `ALLOWED_ORIGINS` too.
 
 ## Running locally
 

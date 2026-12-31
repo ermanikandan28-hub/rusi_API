@@ -16,9 +16,9 @@ services:
         value: rusi_ragasiyam
       - key: ADMIN_USERNAME
         value: Admin
-      # The website's address. Change it if Render gives the site a different one.
+      # The website's address on Vercel. Change it if Vercel gives the site a different one.
       - key: ALLOWED_ORIGINS
-        value: https://rusi-web.onrender.com
+        value: https://rusi-web.vercel.app
       - key: MONGODB_USER
         sync: false
       - key: MONGODB_PASSWORD
