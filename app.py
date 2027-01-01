@@ -182,12 +182,20 @@ def session() -> dict:
 # --------------------------------------------------------------------------
 TEXT_KEYS = ("heroTitle", "heroSubtitle", "aboutTitle", "aboutP1", "address", "phone")
 PAGE_PHOTO_KEYS = ("heroImage", "aboutImage")  # main photos of the first page and the About section
-LIST_SECTIONS = ("creations", "classes", "gallery", "reviews")
+LIST_SECTIONS = ("creations", "classes", "classSlides", "gallery", "reviews")
+MAX_EXTRA_PHOTOS = 10
 PHOTO_OK = re.compile(r"^(https?://|/api/images/[0-9a-f]{24}$|images/[\w.\-/]+$)", re.IGNORECASE)
 
 
 def _clean_text(value: object, limit: int) -> str:
     return str(value or "").strip()[:limit]
+
+
+def _clean_photo(value: object) -> str:
+    photo = _clean_text(value, 2000)
+    if photo and not PHOTO_OK.match(photo):
+        raise HTTPException(status_code=422, detail="Photo must be an uploaded image or a web link starting with http.")
+    return photo
 
 
 def _clean_items(items: object) -> list[dict]:
@@ -197,14 +205,16 @@ def _clean_items(items: object) -> list[dict]:
     for item in items:
         if not isinstance(item, dict):
             raise HTTPException(status_code=422, detail="Invalid item.")
-        photo = _clean_text(item.get("photo"), 2000)
-        if photo and not PHOTO_OK.match(photo):
-            raise HTTPException(status_code=422, detail="Photo must be an uploaded image or a web link starting with http.")
+        extra = item.get("photos") or []
+        if not isinstance(extra, list) or len(extra) > MAX_EXTRA_PHOTOS:
+            raise HTTPException(status_code=422, detail=f"A card can have up to {MAX_EXTRA_PHOTOS} extra photos.")
         cleaned.append({
             "title": _clean_text(item.get("title"), 200),
             "badge": _clean_text(item.get("badge"), 100),
             "desc": _clean_text(item.get("desc"), 3000),
-            "photo": photo,
+            "photo": _clean_photo(item.get("photo")),
+            # More photos of the same item, shown as a slideshow on its card.
+            "photos": [p for p in (_clean_photo(value) for value in extra) if p],
         })
     return cleaned
 
@@ -217,10 +227,7 @@ def clean_site_data(data: object) -> dict:
         raise HTTPException(status_code=422, detail="Too many menu categories.")
     texts = {key: _clean_text(data["texts"].get(key), 3000) for key in TEXT_KEYS}
     for key in PAGE_PHOTO_KEYS:
-        photo = _clean_text(data["texts"].get(key), 2000)
-        if photo and not PHOTO_OK.match(photo):
-            raise HTTPException(status_code=422, detail="Photo must be an uploaded image or a web link starting with http.")
-        texts[key] = photo
+        texts[key] = _clean_photo(data["texts"].get(key))
     cleaned = {
         "texts": texts,
         "menu": {_clean_text(cat, 100): _clean_items(items) for cat, items in data["menu"].items()},
